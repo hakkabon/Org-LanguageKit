@@ -1,0 +1,42 @@
+> Inline
+lexical {
+    token CODE = /(?<![\p{L}\p{N}])~(?=\S)[^~\r\n]+(?<=\S)~(?![\p{L}\p{N}])/;
+    token VERBATIM = /(?<![\p{L}\p{N}])=(?=\S)[^=\r\n]+(?<=\S)=(?![\p{L}\p{N}])/;
+    token RAW_HTML = /<[^>\r\n]*>/;
+    token LINK_START = /\[\[[^\]\r\n]*/;
+    token SEPARATOR = /\]\[/;
+    token CLOSE = /\]\]/;
+    token BARE_URL = /https?:\x2F\x2F[^ \t\r\n\[\]<>]+/;
+    token STAR = /(?<![\p{L}\p{N}])\*(?=\S)|(?<=\S)\*(?![\p{L}\p{N}])/;
+    token SLASH = /(?<![\p{L}\p{N}])\x2F(?=\S)|(?<=\S)\x2F(?![\p{L}\p{N}])/;
+    token EQUAL = /(?<![\p{L}\p{N}])=(?=\S)|(?<=\S)=(?![\p{L}\p{N}])/;
+    token TILDE = /(?<![\p{L}\p{N}])~(?=\S)|(?<=\S)~(?![\p{L}\p{N}])/;
+    token OPEN_BRACKET = /\[/;
+    token CLOSE_BRACKET = /\]/;
+    token NEWLINE = /\r\n|[\r\n]/;
+    token TEXT = /[^*\x2F=~\[\]\r\n \t<]+|[ \t]+|[*\x2F=~<]/;
+}
+Inline ::= Parts;
+Parts ::= Part Parts | ε;
+Part ::= Strong | Emphasis | Code | Verbatim | Link | Text;
+Strong ::= STAR StrongText STAR;
+StrongText ::= StrongAtom StrongText | ε;
+StrongAtom ::= CODE | VERBATIM | RAW_HTML | TEXT | SLASH | EQUAL | TILDE | OPEN_BRACKET | CLOSE_BRACKET | LINK_START | SEPARATOR | CLOSE | BARE_URL;
+Emphasis ::= SLASH EmphasisText SLASH;
+EmphasisText ::= EmphasisAtom EmphasisText | ε;
+EmphasisAtom ::= CODE | VERBATIM | RAW_HTML | TEXT | STAR | EQUAL | TILDE | OPEN_BRACKET | CLOSE_BRACKET | LINK_START | SEPARATOR | CLOSE | BARE_URL;
+Code ::= CompleteCode | OpenCode;
+CompleteCode ::= CODE;
+OpenCode ::= TILDE CodeText TILDE;
+CodeText ::= CodeAtom CodeText | ε;
+CodeAtom ::= CODE | VERBATIM | RAW_HTML | TEXT | STAR | SLASH | EQUAL | OPEN_BRACKET | CLOSE_BRACKET | LINK_START | SEPARATOR | CLOSE | BARE_URL;
+Verbatim ::= CompleteVerbatim | OpenVerbatim;
+CompleteVerbatim ::= VERBATIM;
+OpenVerbatim ::= EQUAL VerbatimText EQUAL;
+VerbatimText ::= VerbatimAtom VerbatimText | ε;
+VerbatimAtom ::= CODE | VERBATIM | RAW_HTML | TEXT | STAR | SLASH | TILDE | OPEN_BRACKET | CLOSE_BRACKET | LINK_START | SEPARATOR | CLOSE | BARE_URL;
+Link ::= LINK_START Label CLOSE;
+Label ::= SEPARATOR LabelText | ε;
+LabelText ::= LabelAtom LabelText | ε;
+LabelAtom ::= CODE | VERBATIM | RAW_HTML | TEXT | STAR | SLASH | EQUAL | TILDE | OPEN_BRACKET | CLOSE_BRACKET | BARE_URL;
+Text ::= RAW_HTML | TEXT | OPEN_BRACKET | CLOSE_BRACKET | SEPARATOR | CLOSE | BARE_URL | NEWLINE;

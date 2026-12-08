@@ -1,0 +1,38 @@
+> Document
+lexical {
+    token BEGIN_SRC = /(?im)^#\+begin_src(?:[ \t]+[^\r\n]*)?[ \t]*(?:\r\n|[\r\n]|$)/;
+    token END_SRC = /(?im)^#\+end_src[ \t]*(?:\r\n|[\r\n]|$)/;
+    token BEGIN_EXAMPLE = /(?im)^#\+begin_example[ \t]*(?:\r\n|[\r\n]|$)/;
+    token END_EXAMPLE = /(?im)^#\+end_example[ \t]*(?:\r\n|[\r\n]|$)/;
+    token PROPERTIES = /(?im)^:PROPERTIES:[ \t]*(?:\r\n|[\r\n]|$)/;
+    token END_PROPS = /(?im)^:END:[ \t]*(?:\r\n|[\r\n]|$)/;
+    token TODO_HEADING = /(?m)^\*+[ \t]+(?:TODO|DONE)(?:[ \t]+[^\r\n]*)?(?:\r\n|[\r\n]|$)/;
+    token HEADING = /(?m)^\*+[ \t]+[^\r\n]*(?:\r\n|[\r\n]|$)/;
+    token PROPERTY = /(?m)^:[A-Za-z_][A-Za-z0-9_+-]*:[^\r\n]*(?:\r\n|[\r\n]|$)/;
+    token TITLE = /(?im)^#\+title:[^\r\n]*(?:\r\n|[\r\n]|$)/;
+    token KEYWORD = /(?im)^#\+(?:author|date|language):[^\r\n]*(?:\r\n|[\r\n]|$)/;
+    token CHECK_ITEM = /(?m)^(?:[-+]|[0-9]+[.)])[ \t]+\[(?: |X|x|-)\][ \t]+[^\r\n]*(?:\r\n|[\r\n]|$)/;
+    token ITEM = /(?m)^(?:[-+]|[0-9]+[.)])[ \t]+[^\r\n]*(?:\r\n|[\r\n]|$)/;
+    token COMMENT = /(?m)^#(?:[ \t][^\r\n]*)?(?:\r\n|[\r\n]|$)/;
+    token UNSUPPORTED = /(?m)^(?:#\+|\||[ \t]+[-+][ \t]+)[^\r\n]*(?:\r\n|[\r\n]|$)/;
+    token BLANK = /(?m)^[ \t]*(?:\r\n|[\r\n])/;
+    token TEXT = /[^\r\n]+(?:\r\n|[\r\n]|$)/;
+}
+Document ::= Blocks;
+Blocks ::= Block Blocks | ε;
+Block ::= Heading | SourceBlock | ExampleBlock | Drawer | Title | Keyword | Item | Paragraph | Comment | Unsupported | Blank;
+Heading ::= HEADING | TODO_HEADING;
+SourceBlock ::= BEGIN_SRC OpaqueLines END_SRC;
+ExampleBlock ::= BEGIN_EXAMPLE OpaqueLines END_EXAMPLE;
+OpaqueLines ::= OpaqueLine OpaqueLines | ε;
+OpaqueLine ::= TEXT | HEADING | TODO_HEADING | BLANK;
+Drawer ::= PROPERTIES PropertyLines END_PROPS;
+PropertyLines ::= PropertyLine PropertyLines | ε;
+PropertyLine ::= PROPERTY | TEXT | BLANK | HEADING | TODO_HEADING;
+Title ::= TITLE;
+Keyword ::= KEYWORD;
+Item ::= ITEM | CHECK_ITEM;
+Paragraph ::= TEXT;
+Comment ::= COMMENT;
+Unsupported ::= UNSUPPORTED;
+Blank ::= BLANK;

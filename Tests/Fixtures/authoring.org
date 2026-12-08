@@ -1,0 +1,20 @@
+#+TITLE: Grammar-native notes
+#+AUTHOR: Uffe
+
+* TODO Try the editing loop
+:PROPERTIES:
+:ID: editing-trial
+:END:
+
+A *small* /readable/ document with ~code~ and [[https://example.test][a link]].
+
+- [ ] Write an example
+- [X] Check the preview
+
+#+begin_src swift
+let greeting = "Hello"
+#+end_src
+
+#+begin_example
+*This stays literal.*
+#+end_example

@@ -1,0 +1,9 @@
+* TODO Recovery trial
+
+An *unfinished bold span
+
+#+begin_src swift
+let value = 1
+* Following section
+
+The heading remains visible when the source block has no closer.
